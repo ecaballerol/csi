@@ -202,12 +202,13 @@ def build_fk_static_database(model_file, model_3rd_col, depths, distances, outpu
  
     fk_pl_path = 'fk.pl' if fk_pl_path is None else fk_pl_path
 
-
+    model_dir = os.path.dirname(os.path.abspath(model_file)) or '.'
+    model_basename = os.path.basename(model_file)
     for i, depth in enumerate(depths):
 
         dist_args = ['{:.4f}'.format(d) for d in distances]
 
-        model_arg = '{}/{}'.format(model_file, depth)
+        model_arg = '{}/{}'.format(model_basename, depth)
         if model_3rd_col:
             model_arg += '/' + model_3rd_col
         cmd = [
@@ -221,7 +222,7 @@ def build_fk_static_database(model_file, model_3rd_col, depths, distances, outpu
         if verbose:
             print('[{}/{}] depth={} km'.format(i + 1, ndepth, depth))
 
-        result = subprocess.run(cmd,env=env,capture_output=True, text=True)
+        result = subprocess.run(cmd,env=env,cwd=model_dir, capture_output=True, text=True)
 
         if result.returncode != 0:
             raise RuntimeError(
@@ -411,6 +412,10 @@ def synthesize_static(db, xs, ys, zs, strike, dip, rake, mu_pa, area_km2, xr, yr
     Z = m0[:, None] * (rad[..., 0, 0] * Z0 + rad[..., 1, 0] * Z1 + rad[..., 2, 0] * Z2)
     R = m0[:, None] * (rad[..., 0, 1] * R0 + rad[..., 1, 1] * R1 + rad[..., 2, 1] * R2)
     T = m0[:, None] * (rad[..., 0, 2] * T0 + rad[..., 1, 2] * T1 + rad[..., 2, 2] * T2)
+
+    Z *= 1e-2
+    R *= 1e-2
+    T *= 1e-2
  
     N, E = rotate_rt_to_ne(R, T, az)
  
