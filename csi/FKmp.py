@@ -110,7 +110,7 @@ def unit_moment(mu_pa, area_m2, slip_m=1.0):
 
 def build_fk_static_database(model_file, model_3rd_col, depths, distances, output_path,
                               fk_pl_path=None, fk_bin_dir=None,
-                              nft=2, dk=0.1, kc=15.0, pmin=0.0, pmax=1.0,
+                              nft=1, dk=0.1, kc=15.0, pmin=0.0, pmax=1.0,
                               src_type=2, verbose=True):
     """
     Build a reusable static Green's function database over a grid of
