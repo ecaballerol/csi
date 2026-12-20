@@ -412,7 +412,7 @@ class TriangularPatches(Fault):
     # ----------------------------------------------------------------------  
 
     # ----------------------------------------------------------------------
-    def setMu(self,model_file):
+    def setMu(self,model_file,format='EDKS'):
         '''
         Set shear modulus values for seismic moment calculation
         from an edks model_file
@@ -428,26 +428,48 @@ class TriangularPatches(Fault):
         mu = []
         depth  = 0.
         depths = []
-        with open(model_file) as f:
-            l1 = f.readline()
-            items = l1.strip().split()
-            assert len(items)==2, 'Incorrect first line format in %s'%(model_file)
-            nd = int(items[0])
-            fc = float(items[1])
-            for l in f:
-                items = l.strip().split()
-                assert len(items)==4, 'Incorrect line format in %s'%(model_file)
-                RHO = float(items[0])*fc
-                VP  = float(items[1])*fc
-                VS  = float(items[2])*fc
-                H   = float(items[3])
-                mu.append(VS*VS*RHO)
-                if H==0.:
-                    H = np.inf
-                depths.append([depth,depth+H])
-                depth += H
-        Nd = len(depths)
-        assert Nd==nd, 'Incorrect number of layes in %s (%d vs %d)'%(model_file,Nd,nd)
+        if format == 'EDKS':
+            with open(model_file) as f:
+                l1 = f.readline()
+                items = l1.strip().split()
+                assert len(items)==2, 'Incorrect first line format in %s'%(model_file)
+                nd = int(items[0])
+                fc = float(items[1])
+                for l in f:
+                    items = l.strip().split()
+                    assert len(items)==4, 'Incorrect line format in %s'%(model_file)
+                    RHO = float(items[0])*fc
+                    VP  = float(items[1])*fc
+                    VS  = float(items[2])*fc
+                    H   = float(items[3])
+                    mu.append(VS*VS*RHO)
+                    if H==0.:
+                        H = np.inf
+                    depths.append([depth,depth+H])
+                    depth += H
+            Nd = len(depths)
+            assert Nd==nd, 'Incorrect number of layes in %s (%d vs %d)'%(model_file,Nd,nd)
+        elif format=="FK":
+            with open(model_file) as f:
+                L = f.readlines()
+                for l in L[0:]:
+                    c = l.strip()
+                    if len(c) and c[0]=='#':
+                        continue
+                    items = c.split()
+                    if len(items) < 4:
+                        continue
+                    TH  = float(items[0])
+                    VS  = float(items[1])
+                    RHO = float(items[3])
+                    mu.append(VS*VS*RHO*1.0e9)
+                    if TH==0.:
+                        TH = np.inf
+                    depths.append([depth,depth+TH])
+                    depth += TH
+            depths = np.array(depths) # depth in km already
+            Nd = len(depths)
+
         Np = len(self.patch)
         # Set Mu for each patch
         self.mu = np.zeros((Np,))
