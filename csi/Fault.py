@@ -2071,7 +2071,14 @@ class Fault(SourceInv):
                 "fkGFs does not support tensile sources (fk.f's src_type=2 "
                 "double-couple has no tensile equivalent) -- drop 't' from "
                 "slipdir, or use method='edks'/'okada' for that component.")
-
+        
+        # Check something
+        if not hasattr(self, 'keepTrackOfSources'):
+            if self.patchType == 'triangletent':
+                self.keepTrackOfSources = True
+            else:
+                self.keepTrackOfSources = False
+                
         if verbose:
             print('---------------------------------')
             print("Building Green's functions for the data set")
@@ -2119,12 +2126,14 @@ class Fault(SourceInv):
         if verbose:
             print('{} sources for {} patches and {} data points'.format(
                 len(Ids), len(self.patch), len(xr)))
+            
+        mu_per_patch = np.asarray(self.mu)
 
-        mu = np.asarray(self.mu)
-        assert len(mu) == len(Ids), (
-            'self.mu has {} entries but there are {} point sources -- did '
-            "you call setmu(..., tents=True)?".format(len(mu), len(Ids)))
+        assert len(mu_per_patch) == len(self.patch), (
+            'self.mu has {} entries but there are {} patches -- call '
+            "self.setmu(model_file, format='FK') first.".format(len(mu_per_patch), len(self.patch)))
 
+        mu = mu_per_patch[Ids]
         db = FKGreenFunctionDB(self.kernelsFK)
         source_map = {Id: np.flatnonzero(Ids == Id) for Id in np.unique(Ids)}
         n_patch = np.unique(Ids).shape[0]
