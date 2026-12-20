@@ -2418,6 +2418,12 @@ class TriangularPatches(Fault):
                 D[i,adjacents[0]] = -h13*h14
                 D[i,adjacents[1]] = -h12*h14
                 sumProd = h13*h14 + h12*h14 + h12*h13
+            elif len(hvals) == 1:
+                h12, = hvals
+                # Make two virtual patches, e.g. for a triangle in the corner of a mesh
+                h13 = h14 = h12
+                D[i,adjacents[0]] = -h13*h14
+                sumProd = h13*h14 + h12*h14 + h12*h13
             D[i,i] = sumProd
 
         if verbose:
@@ -3040,7 +3046,7 @@ class TriangularPatches(Fault):
 
         # Draw the fault
         if Fault:
-            fig.faultpatches(self, slip=slip, norm=norm, colorbar=colorbar, alpha=alpha,
+            fig.faultpatches(self, slip=slip, norm=norm, colorbar=colorbar, alpha=alpha, cmap=cmap,
                              cbaxis=cbaxis, cborientation=cborientation, cblabel=cblabel,
                              plot_on_2d=plot_on_2d, linewidth=elinewidth, edgecolor=edgecolor)
 

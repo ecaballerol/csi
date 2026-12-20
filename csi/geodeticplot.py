@@ -122,6 +122,7 @@ class geodeticplot(object):
             gl = ax2D.gridlines(crs=self.projection, draw_labels=True, alpha=0.5, zorder=0)
             gl.xlabel_style = {'color': 'k', 'weight': 'bold'}
             gl.ylabel_style = {'color': 'k', 'weight': 'bold'}
+            fig2D.gl = gl
 
         # Store plots
         if Fault:
@@ -891,10 +892,6 @@ class geodeticplot(object):
             vmin = norm[0]
             vmax = norm[1]
         
-        if revmap:
-            cmap = plt.get_cmap(cmap)
-        else:
-            cmap = plt.get_cmap(cmap)
         if colorscale in ('normal', 'n'):
             cNorm  = colors.Normalize(vmin=vmin, vmax=vmax)
         elif colorscale in ('log', 'l', 'lognormal'):
